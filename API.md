@@ -8,7 +8,7 @@
 connect return a fucntion, which you can apply to Component later.
 
 example:
-```
+```js
     import {connect} from 'react-most'
 
     class TodoItem extends React.Component {
@@ -22,7 +22,7 @@ example:
 ## data flow
 data flow is user define flow for intent stream, must return a object contains `actions` and `sinks`
 
-```
+```js
 let RxCounter = connect(function(intent$){
   let defaultState$ = most.of(_=>({value:0}))
   let addSink$ = intent$.filter(x=>x.type=='add').map(({increment})=>state=>({value: state.value+increment}))
@@ -36,18 +36,27 @@ let RxCounter = connect(function(intent$){
 
 `sinks` are Stream, `action` will be called whenever you wan to send something into Intent Stream.
 
+## History
+```js
+connect(intent$=>[awesome flow], {history:true})(App)
+```
+once you connect history to App, you have two extract methods from `props`
+
+1. `props.history.backward`
+2. `props.history.forward`
+
 ## wrapper
 wrapper wrap you App, so it can provide `actions`, and `setState` for you. new state will pass to you App via props. you don't have to care about state then, only to compose a clean data flow.
-```
+```js
 import Most from 'react-most'
 <Most>
   <Counter />
 </Most>
 ```
 
-### change reactive engine [experimental]
-if you are Rx user, optionally you can pass a =engine= props into =Most=.
-```
+### Reactive engine [experimental]
+if you are Rx user, optionally you can pass a `engine` props into `Most`.
+```js
 import Most from 'react-most'
 <Most engine={function rxify() {
   let addToIntentStream = subject.onNext;
@@ -61,7 +70,8 @@ import Most from 'react-most'
   <Counter />
 </Most>
 ```
-similarily, other reactive lib user can easily proivde you favor engine by simply provide these 3 things:
-1. intentStream: a Steam contains values
-2. addTodInentStream(value): a function that can add values into intentStream
-3. flatObserve(sinks,func): flat Stream of Stream `sinks`, and observe with `func`.
+other reactive lib user can easily proivde you favor engine by simply provide these 3 things:
+
+1. `intentStream`: a Steam contains intents
+2. `historyStream`: a Stream contains history
+3. `flatObserve(sinks,func)`: flat Stream of Stream `sinks`, and observe with `func`.
