@@ -9,16 +9,28 @@ connect return a fucntion, which you can apply to Component later.
 
 example:
 ```js
-    import {connect} from 'react-most'
+import {connect} from 'react-most'
 
-    class TodoItem extends React.Component {
-      ...
-    }
-    export default connect(function(intent$){
+class TodoItem extends React.Component {
+  ...
+}
+export default connect(function(intent$){
  intent$.filter(...).map(....)
 ...
 })(TodoItem)
 ```
+
+since `connect()` return a function, you can decorate it to React Class as well
+```js
+@connect((intent$)=>{
+  return {
+    add: () => ({type: 'add'})
+  }
+})
+class Example extends React.Component {
+...
+```
+
 ## data flow
 data flow is user define flow for intent stream, must return a object contains `actions` and `sinks`
 
@@ -39,6 +51,13 @@ let RxCounter = connect(function(intent$){
 ## History
 ```js
 connect(intent$=>[awesome flow], {history:true})(App)
+```
+
+or
+
+```js
+<App history={true}>
+</App>
 ```
 once you connect history to App, you have two extract methods from `props`
 
