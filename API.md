@@ -1,13 +1,12 @@
 # API
 ## connect
 
-`connect(dataFlow: (intent$, props) => {observable, function...}, [, props]): ReactClass => ReactClass`
+`connect(dataFlow: (intent$, props) => {sink$, function...}, [, props]): ReactClass => ReactClass`
 
-`props` is *optional*, it will become default props of Component `connect` returned
+`connect` mean to connect some behavior to a React Component, you can think it as a HOC wrapper or decorator,
+### return ReactClass => ReactClass
+it return a function map a React Class to a new React Class, with all behavior define in dataFlow
 
-connect return a fucntion, which you can apply to Component later.
-
-example:
 ```js
 import {connect} from 'react-most'
 
@@ -20,35 +19,50 @@ export default connect(function(intent$){
 })(TodoItem)
 ```
 
-since `connect()` return a function, you can decorate it to React Class as well
-```js
-@connect((intent$)=>{
-  return {
-    add: () => ({type: 'add'})
-  }
-})
-class Example extends React.Component {
-...
-```
+### parameters `dataFlow [, props]`
 
-## data flow
-data flow is user define flow for intent stream, must return a object contains `actions` or `sinks`
+#### data flow `(intent$, props) => {sink$, function...}`
+data flow is user define flow or behavior for intent stream, must return a object contains `actions` or `sinks`
 
 ```js
 let RxCounter = connect(function(intent$){
-  let defaultState$ = most.of(_=>({value:0}))
   let addSink$ = intent$.filter(x=>x.type=='add').map(({increment})=>state=>({value: state.value+increment}))
   return {
-    add: increment=>({type: 'add', increment}),
-    defaultState$,
-    addSink$,
+    add: increment=>({type: 'add', increment}),   // <-- define a action, Counter can trigger a action by invoke props.actions.add()
+    addSink$, // <-- define a behavior when someone intent to trigger a "add" action
   }
 })(Counter);
 ```
+a sink$ must be a state trasform stream, in this case it's Stream contains `state=>({value: state.value+increment})`
 
-`sinks` are Stream, `action` will be called whenever you wan to send something into Intent Stream.
+you can get props from state transformer as well
+```js
+(state, props)=>({value: state.value+props.increment})
+```
 
-## History
+#### props
+the props of the wrapper component, e.g. in the last example, so if you provide someprops for RxCounter
+```js
+<RxCounter someprops={true} />
+```
+you can get the props via this parameter
+```js
+connect(function(intent$, props){
+  // use props somewhere
+})(Counter);
+```
+
+
+## Most Provider
+`Most` provider provide a intent$ stream container, all component inside the provider will share the same intent$ stream.
+```js
+import Most from 'react-most'
+<Most>
+  <Counter />
+</Most>
+```
+
+## History [experimental]
 ```js
 connect(intent$=>[awesome flow], {history:true})(App)
 ```
@@ -64,14 +78,7 @@ once you connect history to App, you have two extract methods from `props`
 1. `props.history.backward`
 2. `props.history.forward`
 
-## wrapper
-wrapper wrap you App, so it can provide `actions`, and `setState` for you. new state will pass to you App via props. you don't have to care about state then, only to compose a clean data flow.
-```js
-import Most from 'react-most'
-<Most>
-  <Counter />
-</Most>
-```
+
 
 ### Reactive engine [experimental]
 if you are Rx user, optionally you can pass a `engine` props into `Most`.
