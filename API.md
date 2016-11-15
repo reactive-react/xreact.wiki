@@ -1,7 +1,7 @@
 # API
 ## connect
 
-`connect(dataFlow:func [, props]):function`
+`connect(dataFlow: (intent$, props) => {observable, function...}, [, props]): ReactClass => ReactClass`
 
 `props` is *optional*, it will become default props of Component `connect` returned
 
@@ -15,8 +15,8 @@ class TodoItem extends React.Component {
   ...
 }
 export default connect(function(intent$){
- intent$.filter(...).map(....)
-...
+ let sink$ = intent$.filter(...).map(....)
+ return {sink$}
 })(TodoItem)
 ```
 
@@ -32,7 +32,7 @@ class Example extends React.Component {
 ```
 
 ## data flow
-data flow is user define flow for intent stream, must return a object contains `actions` and `sinks`
+data flow is user define flow for intent stream, must return a object contains `actions` or `sinks`
 
 ```js
 let RxCounter = connect(function(intent$){
