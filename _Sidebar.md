@@ -4,5 +4,7 @@
 - [Why indeed?](#why-indeed)
 - [How](#how)
 - [Performance](#performance)
-##API
-##Examples
+
+## API
+
+## Examples
