@@ -1,4 +1,3 @@
-# API
 ## connect
 
 `connect(dataFlow: (intent$, props) => {sink$, function...}, [, props]): ReactClass => ReactClass`
