@@ -10,4 +10,4 @@ same thing happen to Stream
 1. map `--1--2--3-->` with function `x=>Stream(x+1)` will return `--S(1+1)--S(2+1)--S(3+1)-->`
 2. so if `S(1+1)` represent as `--2-->`, `flatten` will flatten the nested Stream into flat Stream `----2----3----4-->`
 
-> one `-` is one tick
+> ref to [[Notation]] if these symbols make no sense to you.
