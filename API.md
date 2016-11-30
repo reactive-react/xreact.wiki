@@ -1,9 +1,10 @@
 ## connect
 
-`connect(dataFlow: (intent$, props) => {sink$, function...}, [, props]): ReactClass => ReactClass`
+`connect(dataFlow:(intent$:Stream, initialProps:Object) -> {sink$:Stream..., actions:Function...},
+         [, options:Object]): ReactClass -> ReactClass`
 
 `connect` mean to connect some behavior to a React Component, you can think it as a HOC wrapper or decorator,
-### return ReactClass => ReactClass
+### return `ReactClass -> ReactClass`
 it return a function map a React Class to a new React Class, with all behavior define in dataFlow
 
 ```js
@@ -18,9 +19,9 @@ export default connect(function(intent$){
 })(TodoItem)
 ```
 
-### parameters `dataFlow [, props]`
+### parameter dataFlow `(intent$:Stream, initProps:Object) -> {sink$:Stream..., actions:Function...}`
 
-#### data flow `(intent$, props) => {sink$, function...}`
+#### return
 data flow is user define flow or behavior for intent stream, must return a object contains `actions` or `sinks`
 
 ```js
@@ -34,25 +35,20 @@ let RxCounter = connect(function(intent$){
 ```
 a sink$ must be a state trasform stream, in this case it's Stream contains `state=>({value: state.value+increment})`
 
-you can get props from state transformer as well
+you can get current props from state transformer as well
 ```js
 (state, props)=>({value: state.value+props.increment})
 ```
 
-#### props
-the props of the wrapper component, e.g. in the last example, so if you provide someprops for RxCounter
-```js
-<RxCounter someprops={true} />
-```
-you can get the props via this parameter
-```js
-connect(function(intent$, props){
-  // use props somewhere
-})(Counter);
-```
+#### parameters
+- parameter `intent$` will be given by [Most Provider](#Most)
+- parameter `initProps` is the prop at the time component is created, this maybe different from `props` parameter in transformer function, which is the props when the transformer function is called.
 
+### parameter: options
+options that you can give to the connect function:
+1. [history](#history)
 
-## Most Provider
+## Most
 `Most` provider provide a intent$ stream container, all component inside the provider will share the same intent$ stream.
 ```js
 import Most from 'react-most'
@@ -61,7 +57,7 @@ import Most from 'react-most'
 </Most>
 ```
 
-## History [experimental]
+## History and Time travel [experimental]
 ```js
 connect(intent$=>[awesome flow], {history:true})(App)
 ```
