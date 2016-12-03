@@ -2,7 +2,7 @@ Welcome to the react-most wiki!
 
 ## [[Tutorial]]
 
-## [[Best Practice]]
+## [[FRP Best Practice]]
 
 ## [[API]]
 
