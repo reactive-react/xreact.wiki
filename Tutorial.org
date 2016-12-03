@@ -24,6 +24,8 @@ the =CounterView= is so simple, it
 - only display =props.count=
 - click the button will trigger actions in =props.actions=
 
+[[images/view.png]]
+
 #+BEGIN_SRC js
   const CounterView = props => (
     <div>
@@ -43,6 +45,8 @@ a =Connect(Counter)= wrapper will describe Counter View's behavior
 2. a counter reactively generate state transform function when recieve intent of type =inc= or =dec=.
 
 we can use =connect= function to create the =Connect= wrapper
+
+[[images/behavior.png]]
 
 #+BEGIN_SRC js
   const counterable = connect((intent$) => {
@@ -69,6 +73,8 @@ we can use =connect= function to create the =Connect= wrapper
 NOTE that the name =sink$= is not convention but =actions= is convention to group all it's actions.[fn:1]
 
 ** 3. connect behaviour and view
+
+[[images/react-most-flow.png]]
 
 #+BEGIN_SRC js
 const Counter = counterable(CounterView)
