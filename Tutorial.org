@@ -82,7 +82,7 @@ render(
 
 * Next
 
-- [[frp-best-practice]]
+- [[FRP Best Practice]]
 
 * Footnotes
 
