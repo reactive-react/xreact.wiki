@@ -1,7 +1,6 @@
 ## Tutorial
-- [[What]]
-- [[Why]]
-- [[How]]
+- [[Quick Start]]
+- [[FRP Best Practice]]
 
 ## [[API]]
 - [[connect|API#connect]]
