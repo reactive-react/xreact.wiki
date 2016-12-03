@@ -1,5 +1,5 @@
 ## Tutorial
-- [[Quick Start]]
+- [[Tutorial | tutorial#quick-start]]
 - [[FRP Best Practice]]
 
 ## [[API]]
