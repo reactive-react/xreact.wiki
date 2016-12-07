@@ -1,4 +1,6 @@
-* Functional Best Practice [[React-Most-函数式最佳实践]]
+* Functional Best Practice
+
+[[中文|React-Most-函数式最佳实践]]
 
 I'll guide you through Counter example again, but refactor with best practice bit by bit
 

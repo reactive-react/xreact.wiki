@@ -1,3 +1,5 @@
+[[中文|教程]]
+
 * Terminology
 
 - *Action*: a action can create a Intent and send to =Intent Stream=
