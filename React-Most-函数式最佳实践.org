@@ -1,11 +1,11 @@
-* Functional Best Practice with React-Most
+* [[FRP Best Practice]]
 我将继续使用 Counter 这个简单的例子，逐渐重构以展示如何使用函数式feature
 
 ** 使用 union-type 定义 `Intent`
 
 [[https://github.com/paldepind/union-type][union-type]] 是一个简单的提供 union type，或者说 case class 的库。
 
-你可能见某dux框架使用的action都带有 `type` 字段，然后用 string 来区分不同的 action 这种难看不健壮的方式。
+你可能见某dux框架使用的action都带有 =type= 字段，然后用 string 来区分不同的 action 这种难看不健壮的方式。
 
 #+BEGIN_SRC js
 inc: () => ({type: 'inc'})
@@ -45,7 +45,7 @@ case union-type 是 pattern matching, 不是 switch case
 
 ** pattern match union type
 
-union type 还可以带上值，比如 `Inc` 的内容是 `Number`
+union type 还可以带上值，比如 =Inc= 的内容是 =Number=
 
 
 #+BEGIN_SRC js
@@ -56,7 +56,7 @@ export default Type({
 })
 #+END_SRC
 
-你可以 case `Number` 出啦
+你可以 case =Number= 出啦
 #+BEGIN_SRC js
   import Intent from 'intent'
   const counterable = connect(intent$ => {
