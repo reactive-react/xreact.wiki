@@ -1,4 +1,4 @@
-## Tutorial
+## [[Tutorial]]
 - [[Quick Start| tutorial#quick-start]]
 - [[FRP Best Practice]]
 
