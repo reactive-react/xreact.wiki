@@ -1,0 +1,171 @@
+* Functional Best Practice with React-Most
+我将继续使用 Counter 这个简单的例子，逐渐重构以展示如何使用函数式feature
+
+** 使用 union-type 定义 `Intent`
+
+[[https://github.com/paldepind/union-type][union-type]] 是一个简单的提供 union type，或者说 case class 的库。
+
+你可能见某dux框架使用的action都带有 `type` 字段，然后用 string 来区分不同的 action 这种难看不健壮的方式。
+
+#+BEGIN_SRC js
+inc: () => ({type: 'inc'})
+#+END_SRC
+
+union-type 太适合解决这个问题了：
+
+=Intent.js=
+#+BEGIN_SRC js
+import Type from 'union-type'
+export default Type({
+  Inc: []
+  Dec: []
+})
+#+END_SRC
+
+** case Intent, 别 switch
+
+case union-type 是 pattern matching, 不是 switch case
+
+#+BEGIN_SRC js
+  import Intent from 'intent'
+  const counterable = connect(intent$ => {
+      return {
+          sink$: intent$.map(Intent.case({
+              Inc: () => state => ({count: state.count + 1}),
+              Dec: () => state => ({count: state.count - 1}),
+              _: () => state => state
+          })),
+          actions: {
+              inc: Intent.Inc,
+              dec: Intent.Dec,
+          }
+      }
+  })
+#+END_SRC
+
+** pattern match union type
+
+union type 还可以带上值，比如 `Inc` 的内容是 `Number`
+
+
+#+BEGIN_SRC js
+import Type from 'union-type'
+export default Type({
+  Inc: [Number]
+  Dec: [Number]
+})
+#+END_SRC
+
+你可以 case `Number` 出啦
+#+BEGIN_SRC js
+  import Intent from 'intent'
+  const counterable = connect(intent$ => {
+      return {
+          sink$: intent$.map(Intent.case({
+              Inc: (value) => state => ({count: state.count + value}),
+              Dec: (value) => state => ({count: state.count - value}),
+              _: () => state => state
+          })),
+          actions: {
+              inc: Intent.Inc,
+              dec: Intent.Dec,
+          }
+      }
+  })
+#+END_SRC
+
+
+** lens
+
+lens 是 composable, immutable, functional 的更新，观察数据结构的方式
+
+下面是使用 [[http://ramdajs.com/][ramda]] 的 lens 实现的例子
+
+#+BEGIN_SRC js
+  import {lens, over, inc, dec, identity} from 'ramda'
+  const counterable = connect(intent$ => {
+      let lensCount = lens(prop('count'))
+      return {
+          sink$: intent$.map(Intent.case({
+              Inc: () => over(lensCount, inc)
+              Dec: () => over(lensCount, dec),
+              _: () => identity
+          }))
+      }
+  })
+#+END_SRC
+
+** flatMap
+
+当遇到异步的时候，可以简单的 flatMap 到 sink 上
+
+#+BEGIN_SRC js
+  import when from 'when'
+  import {just, from, lens, over, set, inc, dec, identity, compose} from 'ramda'
+  const counterable = connect(intent$ => {
+      let lensCount = lens(prop('count'))
+      return {
+          sink$: intent$.map(Intent.case({
+              Inc: () => over(lensCount, inc)
+              Dec: () => over(lensCount, dec),
+              _: () => identity
+          }))
+          data$: just(0)
+              .flatMap(compose(from, when))  // <-- when is a async value
+              .map(set(lensCount))
+      }
+  })
+#+END_SRC
+
+** 组合
+
+wrappers 是 composable, 跟函数一样
+
+#+BEGIN_SRC js
+  import Type from 'union-type'
+  export default Type({
+      Inc: [Number],
+      Dec: [Number],
+      Double: [],
+      Half: []
+  })
+#+END_SRC
+
+比如还可以创建一个wrapper，可以翻倍、减半
+#+BEGIN_SRC js
+  const doublable = connect(intent$ => {
+      let lensCount = lens(prop('count'))
+      return {
+          sink$: intent$.map(Intent.case({
+              Double: () => over(lensCount, x=>x*2)
+              Half: () => over(lensCount, x=>X/2),
+              _: () => identity,
+          }))
+          actions: {
+              double: Intent.Double,
+              half: Intent.Half,
+          }
+      }
+  })
+#+END_SRC
+
+包在 View 外面
+
+#+BEGIN_SRC js
+const Counter = doublable(increasable(CounterView))
+#+END_SRC
+
+=CounterView= 就有了 =+1= =-1= =*1= =/1=
+#+BEGIN_SRC js
+const CounterView = props => (
+  <div>
+    <button onClick={props.actions.half}>/2</button>
+    <button onClick={props.actions.dec}>-</button>
+    <span>{props.count}</span>
+    <button onClick={props.actions.inc}>+</button>
+    <button onClick={props.actions.double}>*2</button>
+  </div>
+)
+#+END_SRC
+
+现在我们的Counter 就变成了[[https://github.com/reactive-react/react-most/blob/master/examples/frp-counter/src/app.jsx][这样]]
