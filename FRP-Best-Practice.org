@@ -170,3 +170,5 @@ const CounterView = props => (
   </div>
 )
 #+END_SRC
+
+now our FRP counter example will become something like [[https://github.com/reactive-react/react-most/blob/master/examples/frp-counter/src/app.jsx][this]]
