@@ -1,7 +1,11 @@
 ## connect
 
-`connect(dataFlow:(intent$:Stream, initialProps:Object) -> {sink$:Stream..., actions:Function...},
-         [, options:Object]): ReactClass -> ReactClass`
+```
+connect:: (Stream -> {sink$: Stream, actions: Map String Function}) -> ReactClass -> ReactClass
+connect:: (Stream -> Object -> {sink$: Stream, actions: Map String Function}) -> ReactClass -> ReactClass
+connect(dataFlow[, options])
+```
+
 
 `connect` mean to connect some behavior to a React Component, you can think it as a HOC wrapper or decorator,
 ### return `ReactClass -> ReactClass`
@@ -19,9 +23,8 @@ export default connect(function(intent$){
 })(TodoItem)
 ```
 
-### parameter dataFlow `(intent$:Stream, initProps:Object) -> {sink$:Stream..., actions:Function...}`
+### parameter dataFlow `Stream -> Object -> {sink$: Stream, actions: {name: Function}}`
 
-#### return
 data flow is user define flow or behavior for intent stream, must return a object contains `actions` or `sinks`
 
 ```js
@@ -33,7 +36,7 @@ let RxCounter = connect(function(intent$){
   }
 })(Counter);
 ```
-a sink$ must be a state trasform stream, in this case it's Stream contains `state=>({value: state.value+increment})`
+a sink$ must be a state transform stream, in this case it's Stream contains `state=>({value: state.value+increment})`
 
 you can get current props from state transformer as well
 ```js
