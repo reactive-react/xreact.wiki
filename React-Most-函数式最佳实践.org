@@ -173,7 +173,7 @@ const CounterView = props => (
 * 搞基
 掌握了 lens，union-type, flatmap, compose 的概念之后，如果还不够爽，可以用一些更搞基的pattern来让代码的 +逼格+ 扩展性更高一些。比如
 
-** [[https://github.com/jcouyang/alacarte/wiki/%25E8%25AF%25BB%25E6%2588%2591][Data types à la carte]]
+** [[https://github.com/jcouyang/alacarte][Data types à la carte]]
 
 简单的说还是interpreter pattern，但不是用 free monad, 是更简单的combinator，瞬间就能去掉pattern match 和action定义的表达式扩展问题
 
