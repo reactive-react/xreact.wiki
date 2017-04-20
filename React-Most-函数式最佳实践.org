@@ -177,6 +177,6 @@ const CounterView = props => (
 
 简单的说还是interpreter pattern，但不是用 free monad, 是更简单的combinator，瞬间就能去掉pattern match 和action定义的表达式扩展问题
 
-[[https://github.com/jcouyang/alacarte/wiki/%25E8%25AF%25BB%25E6%2588%2591][读我]]
+[[https://github.com/jcouyang/alacarte/wiki/读我][读我]]
 
 代码看 [[https://github.com/reactive-react/react-most/blob/master/examples/alacarte/src/app.jsx][这里]]
