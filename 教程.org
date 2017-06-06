@@ -1,112 +1,89 @@
+![](https://www.evernote.com/l/ABcSUEkq5_xPTrWy_YdF5iM1Fxu14WMB7eAB/image.png)
+
 * 单词表
 
-- *Action*: 引发一个 =Intent=, 并发送给 =Intent Stream=
-- *Intent Stream*: =Intent= 的时间线
-- *Sink* state变化函数的时间线 e.g. ~--- currentState => nextState --->~
-- *State* react component的 state
+- **Machine**: 有一个 `update$` 流，内部放着 `Update<State>`类型的数据, 还有一些 `actions`，调用`actions`会将 `Intent` 放入 `intent$`
+- **Plan**: 是 `Machine` 的工厂方法
+- **Update**: 从旧 state 到新 state 的函数 `currentState -> nextState` 
+- **Action**: 创建 `Intent` 实例并放到 `intent$` 中
+- **Intent**: 要做的事情
+- **Intent Stream**: `Intent` 实例创建的时间线
 
 * 快速开始
-我将用 =counter= 作为例子来引入 react-most.
+我将用 =counter= 作为例子来引入 xreact.
 
-基本上使用 =react-most= 只需要3步.
+基本上使用 =xreact= 只需要3步.
 
-1. 创建一个无状态的component
-2. 创建一个只有行为的wrapper
-3. wrapper 包住 view
+1. 创建一个无状态的view component
+2. 创建一个定义machine 行为的 plan 
+3. plan x view
 
-#+BEGIN_QUOTE
-要是这个例子对你来说太弱了可以看看
-- [[Examples]]
-- [[API]]
-- [[React-Most 函数式最佳实践]]
-#+END_QUOTE
+** 1. 创建一个无状态的 view component
+![](https://www.evernote.com/l/ABd-YTQc2FVBjqOEkpiFZDltPloti8a2Hq8B/image.png)
 
-** 1. 创建一个无状态的component
-=CounterView= 好简单，它只能
-- 显示 =props.count=
-- 调用 =props.actions= 中的函数
+```html
+const CounterView = ({actions, count}) => (
+  <div>
+    <button onClick={actions.dec}>-</button>
+    <span>{count}</span>
+    <button onClick={actions.inc}>+</button>
+  </div>
+)
+```
 
-[[images/view.png]]
+View 期待 props.actions 会有一些操作，想象成把机器人 machine 的遥控器传给了 View
 
-#+BEGIN_SRC js
-  const CounterView = props => (
-    <div>
-      <button onClick={props.actions.dec}>-</button>
-      <span>{props.count}</span>
-      <button onClick={props.actions.inc}>+</button>
-    </div>
-  )
-#+END_SRC
+** 2. 制定如何制造Machine的 Plan
 
-=props.actions= 由 =Connect= wrapper 提供
+![](https://www.evernote.com/l/ABeLlbr3vQNM_JKfcd_W4zfW262lxWJhOsMB/image.png)
 
-** 2. 创建一个只有行为的wrapper
-用 =Connect(Counter)= wrapper 来描述 Counter View's behavior
+计划机器人会响应事件流 `intent$` 中的两种 `Intent`，而且遥控器actions可以有 `inc` 和 `dec` 两种操作
 
-1. counter可以 =inc/dec=, 放入 =Intent Stream= 的 =Intent= 会是 ={type: 'inc'}= / ={type:'dec'}=
-2. 把 stream 中的 =inc= / =dec= 类型的 intent map 成 状态转换函数.
-
-使用 =connect= 将描述变 =Connect= wrapper
-
-[[images/behavior.png]]
-
-#+BEGIN_SRC js
-  const counterable = connect((intent$) => {
-    return {
-      sink$: intent$.map(intent => {
-        switch (intent.type) {
-          case 'inc':
-            return state => ({ count: state.count + 1 });
-          case 'dec':
-            return state => ({ count: state.count - 1 });
-          default:
-            return _ => _;
-        }
-      }),
-      actions:{
-        inc: () => ({ type: 'inc' }),
-        dec: () => ({ type: 'dec' }),
+```js
+const plan = (intent$) => {
+  return {
+    update$: intent$.map(intent => {
+      switch (intent.type) {
+        case 'inc':
+          return state => ({ count: state.count + 1 });
+        case 'dec':
+          return state => ({ count: state.count - 1 });
+        default:
+          return _ => _;
       }
+    }),
+    actions: {
+      inc: () => ({ type: 'inc' }),
+      dec: () => ({ type: 'dec' })
     }
-  })
-#+END_SRC
-[[connect]] accept a function return =sink$= and =actions=
+  }
+}
+```
 
-NOTE 并不是一定要叫 =sink$= 但是 =actions= 是固定用来group actions的.[fn:1]
+** 3. plan x view
+下来，把 plan 和 view 乘一起就好了
 
-** 3. 连接行为和view
+![](https://www.evernote.com/l/ABdv2Ks5f7dNQKxyoz7Q1eB9Xm9vy3U11ZMB/image.png)
 
-[[images/react-most-flow.png]]
+```js
+import {render} from 'react-dom'
+import X, {x} from 'xreact/lib/x'
+import * as rx from 'xreact/lib/xs/rx'
 
-#+BEGIN_SRC js
-const Counter = counterable(CounterView)
+const Counter = x(plan)(CounterView)
 
 render(
-  <Most>
+  <X x={rx}>
     <Counter />
-  </Most>
-  , document.getElementById('app'));
-#+END_SRC
+  </X>,
+  document.getElementById('app')
+);
+```
+`Counter` 是 `plan` 和 `CounterView` 的乘积, 意思是 Counter 现在有一个机器人，它连上了一个触摸的显示屏，可以点，可以显示状态
+
+`<X></X>` 会给 Counter 提供 `intent$` 实例.
+
 
 * 接下来
 
 - [[React-Most 函数式最佳实践]]
-
-* Footnotes
-
-[fn:1]
-
-- sink 可以返回多个，而且叫什么不重要
-- actions 也可以不group起来，散在跟sink一级也是可以的
-#+BEGIN_SRC js
-  const counterable = connect((intent$) => {
-      return {
-          incSink$: intent$.filter(i=>i.type==='inc')
-              .map(()=> state => ({ count: state.count + 1 })),
-          decSink$: intent$.filter(i=>i.type==='dec')
-              .map(()=> state => ({ count: state.count - 1 })),
-          inc: () => ({ type: 'inc' }),
-          dec: () => ({ type: 'dec' }),
-      }
-  })
-#+END_SRC
