@@ -1,8 +1,8 @@
-* Functional Best Practice
+* Functional Best Practice in xReact
 
 [[中文|React-Most-函数式最佳实践]]
 
-I'll guide you through Counter example again, but refactor with best practice bit by bit
+I'll guide you to some good practice of Functional Programming through the Counter example. It's ok that you're not use xreact, the FP idea is common and applicable to anywhere even for redux project.
 
 ** use Union Type to define Intent
 
@@ -27,11 +27,11 @@ export default Type({
 
 ** case Intent, not switch
 
-it's like case class in scala, you get a lot of benifit by using union-type Intent
+it's like case class in scala, you get a lot of benefit by using union-type Intent
 
 #+BEGIN_SRC js
   import Intent from 'intent'
-  const counterable = connect(intent$ => {
+  const counterable = x(intent$ => {
       return {
           sink$: intent$.map(Intent.case({
               Inc: () => state => ({count: state.count + 1}),
@@ -59,10 +59,10 @@ export default Type({
 })
 #+END_SRC
 
-
+if you define Intent constructors, you will be able to destruct them via =case=
 #+BEGIN_SRC js
   import Intent from 'intent'
-  const counterable = connect(intent$ => {
+  const counterable = x(intent$ => {
       return {
           sink$: intent$.map(Intent.case({
               Inc: (value) => state => ({count: state.count + value}),
@@ -86,7 +86,7 @@ you can use =lens= implemented by ramda, or =update= in lodash
 
 #+BEGIN_SRC js
   import {lens, over, inc, dec, identity} from 'ramda'
-  const counterable = connect(intent$ => {
+  const counterable = x(intent$ => {
       let lensCount = lens(prop('count'))
       return {
           sink$: intent$.map(Intent.case({
@@ -108,7 +108,7 @@ it could be response from rest request, or other async IO
 #+BEGIN_SRC js
   import when from 'when'
   import {just, from, lens, over, set, inc, dec, identity, compose} from 'ramda'
-  const counterable = connect(intent$ => {
+  const counterable = x(intent$ => {
       let lensCount = lens(prop('count'))
       return {
           sink$: intent$.map(Intent.case({
@@ -125,7 +125,7 @@ it could be response from rest request, or other async IO
 
 ** Composable wrapper
 
-wrappers are composable, just like functions
+x wrappers are composable, just like functions
 
 #+BEGIN_SRC js
   import Type from 'union-type'
@@ -139,7 +139,7 @@ wrappers are composable, just like functions
 
 create a new wrapper with some kind of behaviors
 #+BEGIN_SRC js
-  const doublable = connect(intent$ => {
+  const doublable = x(intent$ => {
       let lensCount = lens(prop('count'))
       return {
           sink$: intent$.map(Intent.case({
@@ -162,6 +162,7 @@ const Counter = doublable(increasable(CounterView))
 #+END_SRC
 
 =CounterView= then get both abilities of double/half and inc/dec
+
 #+BEGIN_SRC js
 const CounterView = props => (
   <div>
@@ -174,4 +175,4 @@ const CounterView = props => (
 )
 #+END_SRC
 
-now our FRP counter example will become something like [[https://github.com/reactive-react/react-most/blob/master/examples/frp-counter/src/app.jsx][this]]
+now our FRP counter example will become something like [[https://github.com/reactive-react/xreact/blob/master/examples/frp-counter/app.jsx][this]]
