@@ -4,7 +4,9 @@
 
 I'll guide you to some good practice of Functional Programming through the Counter example. 
 
-> It's really helpful even you don't use xreact, the FP idea is common and applicable to anywhere even for redux project.
+#+BEGIN_QUOTE
+It's really helpful even you don't use xreact, the FP idea is common and applicable to anywhere even for redux project.
+#+END_QUOTE
 
 ** use Union Type to define Intent
 
