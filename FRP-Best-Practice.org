@@ -2,7 +2,9 @@
 
 [[中文|React-Most-函数式最佳实践]]
 
-I'll guide you to some good practice of Functional Programming through the Counter example. It's ok that you're not use xreact, the FP idea is common and applicable to anywhere even for redux project.
+I'll guide you to some good practice of Functional Programming through the Counter example. 
+
+> It's really helpful even you don't use xreact, the FP idea is common and applicable to anywhere even for redux project.
 
 ** use Union Type to define Intent
 
